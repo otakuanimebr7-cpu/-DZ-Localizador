@@ -15,11 +15,11 @@ body{
  min-height:100vh;
  display:grid;
  place-items:center;
+ padding:20px;
  background:radial-gradient(circle,#142c35,#080b12 70%);
  color:white;
  font-family:Arial,sans-serif;
  text-align:center;
- padding:20px;
 }
 
 main{
@@ -35,6 +35,21 @@ main{
 h1{color:#20c997}
 p{line-height:1.6;color:#d0dadd}
 small{color:#aab8bd}
+
+button{
+ width:100%;
+ padding:16px;
+ margin-top:15px;
+ border:0;
+ border-radius:12px;
+ background:#20c997;
+ color:#07130f;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{opacity:.6}
 #status{color:#20c997}
 </style>
 </head>
@@ -42,68 +57,109 @@ small{color:#aab8bd}
 <body>
 <main>
 <h1>📍 DZ LOCALIZADOR</h1>
-<h2>Bem-vindo!</h2>
+<h2>Compartilhe sua localização</h2>
 
 <p>
-Ao acessar esta página, informações técnicas do acesso
-serão processadas para estimar a região geográfica
-pela conexão IP e registrar navegador e dispositivo.
+Ao confirmar, seu navegador solicitará autorização
+para compartilhar a localização do aparelho.
+Também serão processadas informações técnicas
+da conexão para estimar sua região pelo IP.
 </p>
 
 <small>
-A localização é aproximada e não corresponde
-necessariamente ao local exato da pessoa.
-O IP não é armazenado na tabela.
+Latitude, longitude e precisão serão enviadas
+ao sistema somente se você permitir a localização.
+O compartilhamento pode ser interrompido fechando
+esta página ou revogando a permissão.
 </small>
 
-<p id="status">Processando acesso...</p>
+<button id="autorizar">
+OK, aceito compartilhar
+</button>
+
+<p id="status">Aguardando autorização.</p>
 </main>
 
 <script>
-(async function(){
+const status = document.getElementById("status");
+const botao = document.getElementById("autorizar");
 
- const status = document.getElementById("status");
+botao.addEventListener("click", () => {
 
- try {
-
-  const navegador = navigator.userAgent;
-
-  const dispositivo =
-   /Android|iPhone|iPad/i.test(navegador)
-   ? "Celular ou tablet"
-   : "Computador";
-
-  const resposta = await fetch(
-   "https://efxaaixzekqgjvvkixkn.supabase.co/functions/v1/registrar-acesso",
-   {
-    method:"POST",
-    headers:{
-     "Content-Type":"application/json",
-     "apikey":"sb_publishable_OwDMmh0as5-Kaz7th-5u6g_XTzF3aaN"
-    },
-    body:JSON.stringify({
-     navegador:navegador,
-     dispositivo:dispositivo
-    })
-   }
-  );
-
-  const resultado = await resposta.json();
-
-  if(!resposta.ok){
-   throw new Error(resultado.erro || "Falha no registro");
-  }
-
-  status.textContent = "Acesso registrado.";
-
- } catch(error) {
-
-  console.error(error);
-  status.textContent = "Não foi possível registrar o acesso.";
-
+ if (!navigator.geolocation) {
+  status.textContent =
+   "Seu navegador não oferece localização.";
+  return;
  }
 
-})();
+ botao.disabled = true;
+ status.textContent =
+  "Aguardando autorização do celular...";
+
+ navigator.geolocation.getCurrentPosition(
+
+  async (posicao) => {
+
+   const navegador = navigator.userAgent;
+
+   const dispositivo =
+    /Android|iPhone|iPad/i.test(navegador)
+    ? "Celular ou tablet"
+    : "Computador";
+
+   const dados = {
+    consentimento: true,
+    latitude: posicao.coords.latitude,
+    longitude: posicao.coords.longitude,
+    precisao: posicao.coords.accuracy,
+    navegador: navegador,
+    dispositivo: dispositivo
+   };
+
+   try {
+
+    const resposta = await fetch(
+     "https://efxaaixzekqgjvvkixkn.supabase.co/functions/v1/registrar-acesso",
+     {
+      method: "POST",
+      headers: {
+       "Content-Type": "application/json",
+       "apikey": "sb_publishable_OwDMmh0as5-Kaz7th-5u6g_XTzF3aaN"
+      },
+      body: JSON.stringify(dados)
+     }
+    );
+
+    if (!resposta.ok) {
+     throw new Error("Falha ao enviar localização");
+    }
+
+    status.textContent =
+     "Localização compartilhada com sucesso!";
+
+   } catch (erro) {
+
+    status.textContent =
+     "Localização obtida, mas não foi possível salvar.";
+
+    botao.disabled = false;
+   }
+  },
+
+  (erro) => {
+   status.textContent =
+    "Localização não autorizada ou indisponível.";
+   botao.disabled = false;
+  },
+
+  {
+   enableHighAccuracy: true,
+   timeout: 20000,
+   maximumAge: 0
+  }
+ );
+
+});
 </script>
 </body>
 </html>
