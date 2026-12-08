@@ -9,71 +9,188 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;min-height:100vh;padding:20px;
- display:grid;place-items:center;
+ margin:0;
+ min-height:100vh;
+ padding:20px;
+ display:grid;
+ place-items:center;
  background:radial-gradient(circle at top,#123b25 0%,#07110c 48%,#030705 100%);
- color:#ecfff2;font-family:Arial,sans-serif
+ color:#ecfff2;
+ font-family:Arial,sans-serif
 }
+
 .container{
- width:100%;max-width:430px;padding:28px 22px;
- border:1px solid #1c7544;border-radius:22px;
+ width:100%;
+ max-width:430px;
+ padding:28px 22px;
+ border:1px solid #1c7544;
+ border-radius:22px;
  background:rgba(5,20,12,.96);
  box-shadow:0 0 35px rgba(0,255,100,.12);
  text-align:center
 }
+
 .logo{
- width:72px;height:72px;margin:0 auto 15px;
- display:grid;place-items:center;border-radius:20px;
- background:#0d3821;border:1px solid #20b65b;
- color:#48ff8c;font-size:34px
+ width:72px;
+ height:72px;
+ margin:0 auto 15px;
+ display:grid;
+ place-items:center;
+ border-radius:20px;
+ background:#0d3821;
+ border:1px solid #20b65b;
+ color:#48ff8c;
+ font-size:34px
 }
-h1{margin:0;color:#55ff91;font-size:27px;letter-spacing:1px}
-.subtitulo{color:#8cae98;font-size:12px;letter-spacing:3px;margin-top:7px}
+
+h1{
+ margin:0;
+ color:#55ff91;
+ font-size:27px;
+ letter-spacing:1px
+}
+
+.subtitulo{
+ color:#8cae98;
+ font-size:12px;
+ letter-spacing:3px;
+ margin-top:7px
+}
+
+/* FOTO CENTRAL */
+.foto-destaque{
+ width:100%;
+ height:220px;
+ margin:23px auto 0;
+ border-radius:16px;
+ overflow:hidden;
+ border:1px solid #20b65b;
+ box-shadow:0 0 22px rgba(0,255,100,.16);
+ background:#0b2114;
+}
+
+.foto-destaque img{
+ width:100%;
+ height:100%;
+ display:block;
+ object-fit:cover;
+ object-position:center;
+}
+
 .aviso{
- margin-top:27px;padding:17px;border-radius:13px;
- background:#0b2114;border:1px solid #205c37;
- color:#c4dfce;font-size:14px;line-height:1.6;text-align:left
+ margin-top:23px;
+ padding:17px;
+ border-radius:13px;
+ background:#0b2114;
+ border:1px solid #205c37;
+ color:#c4dfce;
+ font-size:14px;
+ line-height:1.6;
+ text-align:left
 }
+
 .aviso strong{color:#65ff9c}
+
 button{
- width:100%;margin-top:22px;padding:17px;border:0;
- border-radius:12px;background:linear-gradient(135deg,#20d96b,#079344);
- color:#03150a;font-size:16px;font-weight:bold;cursor:pointer;
+ width:100%;
+ margin-top:22px;
+ padding:17px;
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(135deg,#20d96b,#079344);
+ color:#03150a;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
  box-shadow:0 0 18px rgba(32,217,107,.2)
 }
-button:disabled{opacity:.6;cursor:wait}
-.status{
- display:none;margin-top:20px;padding:14px;border-radius:10px;
- background:#0b2114;border:1px solid #205c37;
- color:#baffce;font-size:13px;line-height:1.5;overflow-wrap:anywhere
+
+button:disabled{
+ opacity:.6;
+ cursor:wait
 }
-.privacidade{margin-top:22px;color:#779582;font-size:11px;line-height:1.6}
-.rodape{margin-top:24px;color:#426d51;font-size:11px}
+
+.status{
+ display:none;
+ margin-top:20px;
+ padding:14px;
+ border-radius:10px;
+ background:#0b2114;
+ border:1px solid #205c37;
+ color:#baffce;
+ font-size:13px;
+ line-height:1.5;
+ overflow-wrap:anywhere
+}
+
+.privacidade{
+ margin-top:22px;
+ color:#779582;
+ font-size:11px;
+ line-height:1.6
+}
+
+.rodape{
+ margin-top:24px;
+ color:#426d51;
+ font-size:11px
+}
+
+@media(max-width:380px){
+ .foto-destaque{height:190px}
+ .container{padding:23px 17px}
+}
 </style>
 </head>
 
 <body>
+
 <main class="container">
+
  <div class="logo">⌖</div>
+
  <h1>DZ LOCALIZADOR</h1>
+
  <div class="subtitulo">SISTEMA DE LOCALIZAÇÃO</div>
+
+ <!-- FOTO ENVIADA AO GITHUB -->
+ <div class="foto-destaque">
+  <img
+   src="foto-localizador.jpg"
+   alt="Imagem do DZ Localizador"
+   onerror="this.style.display='none';this.parentElement.style.display='none';"
+  >
+ </div>
 
  <div class="aviso">
   <strong>AVISO DE PRIVACIDADE</strong>
   <br><br>
+
   Ao continuar, você poderá compartilhar a localização do seu dispositivo por GPS.
+
   <br><br>
+
   A localização só será solicitada depois que você clicar no botão e autorizar o acesso no navegador.
+
   <br><br>
+
   Também poderá ser feita uma consulta aproximada de cidade, estado e país pelo endereço IP.
+
   <br><br>
+
   Informações disponíveis sobre o dispositivo, como marca, modelo, sistema e navegador, também poderão ser registradas.
+
   <br><br>
+
   Você pode recusar ou fechar esta página a qualquer momento.
  </div>
 
- <button id="botao" type="button">OK, ACEITO COMPARTILHAR</button>
+ <button id="botao" type="button">
+  OK, ACEITO COMPARTILHAR
+ </button>
+
  <div class="status" id="status" role="status" aria-live="polite"></div>
 
  <div class="privacidade">
@@ -81,7 +198,10 @@ button:disabled{opacity:.6;cursor:wait}
   Nenhum rastreamento contínuo é realizado.
  </div>
 
- <div class="rodape">DZ LOCALIZADOR • SISTEMA DE PRIVACIDADE</div>
+ <div class="rodape">
+  DZ LOCALIZADOR • SISTEMA DE PRIVACIDADE
+ </div>
+
 </main>
 
 <script>
@@ -142,10 +262,8 @@ function identificarMarca(modelo,ua){
 async function obterDadosDispositivo(){
  const ua = navigator.userAgent || "";
  let modelo = "";
- let marca = "";
  let tipo = "Computador";
 
- // Usa informações adicionais quando o navegador disponibiliza.
  try{
   if(navigator.userAgentData){
    const dados = await navigator.userAgentData.getHighEntropyValues([
@@ -154,9 +272,6 @@ async function obterDadosDispositivo(){
 
    modelo = dados.model || "";
    if(dados.mobile) tipo = "Celular";
-   if(dados.platform) {
-    // A identificação do sistema pelo User-Agent continua sendo a alternativa.
-   }
   }
  }catch(erro){}
 
@@ -170,14 +285,12 @@ async function obterDadosDispositivo(){
   tipo = "Celular";
  }
 
- // Tenta extrair um modelo Android do User-Agent, quando disponível.
  if(!modelo && /Android/i.test(ua)){
   const encontrado = ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/[^;)]+)?[)]/i);
   if(encontrado) modelo = encontrado[1].trim();
  }
 
- marca = identificarMarca(modelo,ua);
-
+ const marca = identificarMarca(modelo,ua);
  const sistema = obterSistema(ua);
  const navegador = obterNavegador(ua);
 
@@ -186,14 +299,13 @@ async function obterDadosDispositivo(){
   navegador,
   tipo,
   marca,
-  modelo: modelo || "Não informado"
+  modelo:modelo || "Não informado"
  };
 }
 
 async function enviarLocalizacao(posicao){
  const dispositivo = await obterDadosDispositivo();
 
- // Mantém o campo já existente na tabela e na função Supabase.
  const descricaoDispositivo =
   "Marca: "+dispositivo.marca+
   " | Modelo: "+dispositivo.modelo+
@@ -304,5 +416,6 @@ botao.addEventListener("click",()=>{
  );
 });
 </script>
+
 </body>
 </html>
