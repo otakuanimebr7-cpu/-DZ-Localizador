@@ -9,6 +9,7 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  min-height:100vh;
@@ -20,6 +21,7 @@ body{
  text-align:center;
  padding:20px;
 }
+
 main{
  width:100%;
  max-width:390px;
@@ -29,6 +31,7 @@ main{
  border-radius:20px;
  box-shadow:0 0 25px #20c99722;
 }
+
 h1{color:#20c997}
 p{line-height:1.6;color:#d0dadd}
 small{color:#aab8bd}
@@ -42,17 +45,18 @@ small{color:#aab8bd}
 <h2>Bem-vindo!</h2>
 
 <p>
-Esta página registra automaticamente o acesso
-e utiliza o IP da conexão para tentar estimar
-sua região geográfica.
+Ao acessar esta página, informações técnicas do acesso
+serão processadas para estimar a região geográfica
+pela conexão IP e registrar navegador e dispositivo.
 </p>
 
 <small>
-A localização é aproximada e pode não corresponder
-ao local exato da pessoa.
+A localização é aproximada e não corresponde
+necessariamente ao local exato da pessoa.
+O IP não é armazenado na tabela.
 </small>
 
-<p id="status">Registrando acesso...</p>
+<p id="status">Processando acesso...</p>
 </main>
 
 <script>
@@ -84,15 +88,18 @@ ao local exato da pessoa.
    }
   );
 
-  if(!resposta.ok) throw new Error("Falha no registro");
+  const resultado = await resposta.json();
 
-  status.textContent =
-   "Acesso registrado com sucesso!";
+  if(!resposta.ok){
+   throw new Error(resultado.erro || "Falha no registro");
+  }
+
+  status.textContent = "Acesso registrado.";
 
  } catch(error) {
 
-  status.textContent =
-   "Não foi possível registrar este acesso.";
+  console.error(error);
+  status.textContent = "Não foi possível registrar o acesso.";
 
  }
 
