@@ -50,7 +50,7 @@ button{
 }
 
 button:disabled{opacity:.6}
-#status{color:#20c997}
+#status{color:#20c997;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -68,9 +68,8 @@ da conexão para estimar sua região pelo IP.
 
 <small>
 Latitude, longitude e precisão serão enviadas
-ao sistema somente se você permitir a localização.
-O compartilhamento pode ser interrompido fechando
-esta página ou revogando a permissão.
+somente após sua autorização. O compartilhamento
+pode ser interrompido fechando esta página.
 </small>
 
 <button id="autorizar">
@@ -87,14 +86,12 @@ const botao = document.getElementById("autorizar");
 botao.addEventListener("click", () => {
 
  if (!navigator.geolocation) {
-  status.textContent =
-   "Seu navegador não oferece localização.";
+  status.textContent = "Seu navegador não oferece localização.";
   return;
  }
 
  botao.disabled = true;
- status.textContent =
-  "Aguardando autorização do celular...";
+ status.textContent = "Obtendo localização...";
 
  navigator.geolocation.getCurrentPosition(
 
@@ -116,6 +113,8 @@ botao.addEventListener("click", () => {
     dispositivo: dispositivo
    };
 
+   status.textContent = "Enviando localização...";
+
    try {
 
     const resposta = await fetch(
@@ -130,31 +129,52 @@ botao.addEventListener("click", () => {
      }
     );
 
+    const texto = await resposta.text();
+
+    let resultado;
+
+    try {
+     resultado = JSON.parse(texto);
+    } catch {
+     resultado = { mensagem: texto };
+    }
+
     if (!resposta.ok) {
-     throw new Error("Falha ao enviar localização");
+     throw new Error(
+      "HTTP " + resposta.status + ": " +
+      (resultado.erro || resultado.message ||
+       resultado.msg || texto || "Erro desconhecido")
+     );
     }
 
     status.textContent =
-     "Localização compartilhada com sucesso!";
+     "Localização compartilhada e registrada!";
 
    } catch (erro) {
 
-    status.textContent =
-     "Localização obtida, mas não foi possível salvar.";
+    console.error(erro);
+
+    status.textContent = "ERRO: " + erro.message;
 
     botao.disabled = false;
    }
   },
 
   (erro) => {
-   status.textContent =
-    "Localização não autorizada ou indisponível.";
+
+   let mensagem = "Não foi possível obter a localização.";
+
+   if (erro.code === 1) mensagem = "Permissão de localização negada.";
+   if (erro.code === 2) mensagem = "Localização indisponível.";
+   if (erro.code === 3) mensagem = "Tempo esgotado ao buscar localização.";
+
+   status.textContent = mensagem;
    botao.disabled = false;
   },
 
   {
    enableHighAccuracy: true,
-   timeout: 20000,
+   timeout: 30000,
    maximumAge: 0
   }
  );
