@@ -105,6 +105,7 @@ main{max-width:1100px;margin:auto;padding:18px}
  font-size:13px;
  line-height:1.8;
  overflow-wrap:anywhere;
+ white-space:pre-line;
 }
 .linkmap{
  display:inline-block;
@@ -124,6 +125,12 @@ main{max-width:1100px;margin:auto;padding:18px}
  align-items:center;
  gap:10px;
  flex-wrap:wrap;
+}
+.secao-info{
+ color:#55ff91;
+ font-weight:bold;
+ margin-top:12px;
+ display:block;
 }
 @media(max-width:550px){
  .stats{grid-template-columns:1fr 1fr}
@@ -252,6 +259,63 @@ function mostrarPainel(){
  }
 }
 
+function seguro(valor){
+ const div = document.createElement("div");
+ div.textContent = String(valor || "Não identificado");
+ return div.innerHTML;
+}
+
+/* Organiza os dados do aparelho */
+function organizarDispositivo(valor){
+ const texto = String(valor || "");
+
+ const resultado = {
+  marca:"Não identificada",
+  modelo:"Não disponibilizado",
+  sistema:"Não identificado",
+  tipo:"Não identificado"
+ };
+
+ if(!texto) return resultado;
+
+ const partes = texto.split("|");
+
+ partes.forEach(parte=>{
+  const posicao = parte.indexOf(":");
+  if(posicao === -1) return;
+
+  const chave = parte.slice(0,posicao).trim().toLowerCase();
+  const valorParte = parte.slice(posicao+1).trim();
+
+  if(chave.includes("marca")){
+   resultado.marca = valorParte;
+  }
+
+  if(chave.includes("modelo")){
+   resultado.modelo = valorParte;
+  }
+
+  if(chave.includes("sistema")){
+   resultado.sistema = valorParte;
+  }
+
+  if(chave.includes("tipo")){
+   resultado.tipo = valorParte;
+  }
+ });
+
+ return resultado;
+}
+
+function temGPS(r){
+ return r.latitude !== null &&
+        r.longitude !== null &&
+        r.latitude !== "" &&
+        r.longitude !== "" &&
+        Number.isFinite(Number(r.latitude)) &&
+        Number.isFinite(Number(r.longitude));
+}
+
 async function carregarRegistros(){
  mensagem("Buscando registros...");
 
@@ -273,10 +337,7 @@ async function carregarRegistros(){
  document.getElementById("total").textContent =
   registros.length;
 
- const gps = registros.filter(r =>
-  Number.isFinite(Number(r.latitude)) &&
-  Number.isFinite(Number(r.longitude))
- );
+ const gps = registros.filter(temGPS);
 
  document.getElementById("comGps").textContent =
   gps.length;
@@ -290,8 +351,10 @@ async function carregarRegistros(){
  document.getElementById("estados").textContent =
   estadosUnicos.size;
 
- marcadores.forEach(m=>mapa.removeLayer(m));
- marcadores = [];
+ if(mapa){
+  marcadores.forEach(m=>mapa.removeLayer(m));
+  marcadores = [];
+ }
 
  gps.forEach(r=>{
   const lat = Number(r.latitude);
@@ -311,13 +374,13 @@ async function carregarRegistros(){
    "<b>Localização autorizada</b><br>" +
    "Cidade: "+seguro(r.cidade)+"<br>" +
    "Estado: "+seguro(r.estado)+"<br>" +
-   "Data: "+data
+   "Data: "+seguro(data)
   );
 
   marcadores.push(marcador);
  });
 
- if(gps.length){
+ if(marcadores.length){
   const grupo = L.featureGroup(marcadores);
   mapa.fitBounds(grupo.getBounds().pad(0.2));
  }
@@ -336,9 +399,8 @@ async function carregarRegistros(){
    ? new Date(r.criado_em).toLocaleString("pt-BR")
    : "Data não disponível";
 
-  const temGps =
-   Number.isFinite(Number(r.latitude)) &&
-   Number.isFinite(Number(r.longitude));
+  const possuiGPS = temGPS(r);
+  const dispositivo = organizarDispositivo(r.dispositivo);
 
   const item = document.createElement("div");
   item.className = "registro";
@@ -354,21 +416,34 @@ async function carregarRegistros(){
    "\nCidade: "+(r.cidade || "Não identificada")+
    "\nEstado: "+(r.estado || "Não identificado")+
    "\nPaís: "+(r.pais || "Não identificado")+
-   "\nDispositivo: "+(r.dispositivo || "Não identificado")+
-   "\nNavegador: "+(r.navegador || "Não identificado")+
-   "\nLatitude: "+(temGps ? r.latitude : "Não disponível")+
-   "\nLongitude: "+(temGps ? r.longitude : "Não disponível")+
-   "\nPrecisão GPS: "+(temGps && r.precisao != null
+   "\nLatitude: "+(possuiGPS ? r.latitude : "Não disponível")+
+   "\nLongitude: "+(possuiGPS ? r.longitude : "Não disponível")+
+   "\nPrecisão GPS: "+(possuiGPS && r.precisao != null
     ? Math.round(Number(r.precisao))+" metros"
     : "Não disponível");
 
-  detalhes.style.whiteSpace = "pre-line";
+  const tituloDispositivo = document.createElement("span");
+  tituloDispositivo.className = "secao-info";
+  tituloDispositivo.textContent = "INFORMAÇÕES DO APARELHO";
+
+  const dadosDispositivo = document.createElement("div");
+  dadosDispositivo.className = "detalhes";
+
+  dadosDispositivo.textContent =
+   "Marca: "+dispositivo.marca+
+   "\nModelo: "+dispositivo.modelo+
+   "\nSistema: "+dispositivo.sistema+
+   "\nTipo: "+dispositivo.tipo+
+   "\nNavegador: "+(r.navegador || "Não identificado");
 
   item.appendChild(titulo);
   item.appendChild(detalhes);
+  item.appendChild(tituloDispositivo);
+  item.appendChild(dadosDispositivo);
 
-  if(temGps){
+  if(possuiGPS){
    const link = document.createElement("a");
+
    link.className = "linkmap";
    link.href =
     "https://www.openstreetmap.org/?mlat="+
@@ -376,9 +451,11 @@ async function carregarRegistros(){
     "&mlon="+encodeURIComponent(r.longitude)+
     "#map=17/"+encodeURIComponent(r.latitude)+
     "/"+encodeURIComponent(r.longitude);
+
    link.target = "_blank";
    link.rel = "noopener noreferrer";
    link.textContent = "Abrir posição no mapa ↗";
+
    item.appendChild(link);
   }
 
@@ -386,13 +463,10 @@ async function carregarRegistros(){
  });
 
  mensagem("Painel atualizado. "+registros.length+" registros carregados.");
- setTimeout(()=>mapa.invalidateSize(),200);
-}
 
-function seguro(valor){
- const div = document.createElement("div");
- div.textContent = String(valor || "Não identificado");
- return div.innerHTML;
+ setTimeout(()=>{
+  if(mapa) mapa.invalidateSize();
+ },200);
 }
 
 async function verificarSessao(){
@@ -406,8 +480,10 @@ async function verificarSessao(){
  if(data.session.user.id !== ADMIN_UID){
   await db.auth.signOut();
   mostrarLogin();
+
   document.getElementById("erroLogin").textContent =
    "Esta conta não tem autorização de administrador.";
+
   return;
  }
 
