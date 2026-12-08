@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110c">
+<title>DZ Localizador | Admin</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#07110c;
+ color:#eaffef;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;
+ background:#0b1d12;
+ border-bottom:1px solid #1b6338;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+}
+.logo{color:#55ff91;font-size:21px;font-weight:bold}
+small{color:#91b69d}
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 16px;
+ background:#19c963;
+ color:#03150a;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+input{
+ width:100%;
+ padding:14px;
+ margin:8px 0 15px;
+ background:#0c2114;
+ color:white;
+ border:1px solid #28643d;
+ border-radius:9px;
+}
+.login{
+ max-width:400px;
+ margin:70px auto;
+ padding:25px;
+ background:#0b1d12;
+ border:1px solid #1c6339;
+ border-radius:17px;
+}
+.login h2{color:#55ff91}
+main{max-width:1100px;margin:auto;padding:18px}
+.hidden{display:none!important}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin:18px 0;
+}
+.stat{
+ background:#0c2114;
+ border:1px solid #1b6338;
+ border-radius:13px;
+ padding:17px;
+}
+.stat span{font-size:12px;color:#91b69d}
+.stat strong{
+ display:block;
+ color:#55ff91;
+ font-size:27px;
+ margin-top:8px;
+}
+.panel{
+ background:#0b1d12;
+ border:1px solid #1b6338;
+ border-radius:14px;
+ padding:16px;
+ margin:16px 0;
+}
+#map{
+ height:360px;
+ border-radius:11px;
+ z-index:1;
+}
+.registro{
+ padding:15px 0;
+ border-bottom:1px solid #21432c;
+}
+.registro:last-child{border:0}
+.registro h3{
+ color:#55ff91;
+ margin:0 0 9px;
+ font-size:16px;
+}
+.detalhes{
+ color:#b6d2bf;
+ font-size:13px;
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+.linkmap{
+ display:inline-block;
+ margin-top:10px;
+ color:#65ff9c;
+}
+.status{
+ color:#ffc978;
+ font-size:13px;
+ line-height:1.5;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+.topo-registros{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+@media(max-width:550px){
+ .stats{grid-template-columns:1fr 1fr}
+ #map{height:300px}
+ header{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <div class="logo">DZ LOCALIZADOR</div>
+  <small>PAINEL ADMINISTRATIVO</small>
+ </div>
+ <button id="sair" class="hidden">SAIR</button>
+</header>
+
+<section id="login" class="login">
+ <h2>Entrar no painel</h2>
+ <p><small>Acesso exclusivo do administrador.</small></p>
+
+ <label>E-mail</label>
+ <input id="email" type="email" placeholder="Seu e-mail">
+
+ <label>Senha</label>
+ <input id="senha" type="password" placeholder="Sua senha">
+
+ <button id="entrar" style="width:100%">ENTRAR</button>
+ <div id="erroLogin" class="status"></div>
+</section>
+
+<main id="painel" class="hidden">
+
+ <h2 style="color:#55ff91">Visão geral</h2>
+ <small>Registros de compartilhamento autorizados</small>
+
+ <section class="stats">
+  <div class="stat">
+   <span>Total de registros</span>
+   <strong id="total">0</strong>
+  </div>
+  <div class="stat">
+   <span>Com GPS</span>
+   <strong id="comGps">0</strong>
+  </div>
+  <div class="stat">
+   <span>Estados identificados</span>
+   <strong id="estados">0</strong>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="topo-registros">
+   <div>
+    <h3 style="margin:0;color:#55ff91">Mapa de localizações</h3>
+    <small>Posições GPS registradas após autorização</small>
+   </div>
+   <button id="atualizar">ATUALIZAR</button>
+  </div>
+  <div style="height:14px"></div>
+  <div id="map"></div>
+ </section>
+
+ <section class="panel">
+  <h3 style="color:#55ff91">Histórico de registros</h3>
+  <div id="lista">
+   <small>Carregando...</small>
+  </div>
+ </section>
+
+ <div id="mensagem" class="status"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const SUPABASE_URL =
+ "https://efxaaixzekqgjvvkixkn.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_OwDMmh0as5-Kaz7th-5u6g_XTzF3aaN";
+
+const ADMIN_UID =
+ "ccfef663-3ebe-45e5-8145-2596d734aaae";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const login = document.getElementById("login");
+const painel = document.getElementById("painel");
+const botaoEntrar = document.getElementById("entrar");
+const botaoSair = document.getElementById("sair");
+
+let mapa = null;
+let marcadores = [];
+
+function mensagem(texto){
+ document.getElementById("mensagem").textContent = texto;
+}
+
+function mostrarLogin(){
+ login.classList.remove("hidden");
+ painel.classList.add("hidden");
+ botaoSair.classList.add("hidden");
+}
+
+function mostrarPainel(){
+ login.classList.add("hidden");
+ painel.classList.remove("hidden");
+ botaoSair.classList.remove("hidden");
+
+ if(!mapa){
+  mapa = L.map("map").setView([-2.53,-44.28],6);
+
+  L.tileLayer(
+   "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+   {
+    attribution:"&copy; OpenStreetMap"
+   }
+  ).addTo(mapa);
+ }
+}
+
+async function carregarRegistros(){
+ mensagem("Buscando registros...");
+
+ const {data,error} = await db
+  .from("acessos")
+  .select(
+   "id,criado_em,cidade,estado,pais,navegador,dispositivo,latitude,longitude,precisao"
+  )
+  .order("criado_em",{ascending:false})
+  .limit(200);
+
+ if(error){
+  mensagem("Erro ao carregar: "+error.message);
+  return;
+ }
+
+ const registros = data || [];
+
+ document.getElementById("total").textContent =
+  registros.length;
+
+ const gps = registros.filter(r =>
+  Number.isFinite(Number(r.latitude)) &&
+  Number.isFinite(Number(r.longitude))
+ );
+
+ document.getElementById("comGps").textContent =
+  gps.length;
+
+ const estadosUnicos = new Set(
+  registros
+   .map(r=>r.estado)
+   .filter(e=>e && e!=="Não identificado")
+ );
+
+ document.getElementById("estados").textContent =
+  estadosUnicos.size;
+
+ marcadores.forEach(m=>mapa.removeLayer(m));
+ marcadores = [];
+
+ gps.forEach(r=>{
+  const lat = Number(r.latitude);
+  const lng = Number(r.longitude);
+
+  if(lat < -90 || lat > 90 || lng < -180 || lng > 180){
+   return;
+  }
+
+  const data = r.criado_em
+   ? new Date(r.criado_em).toLocaleString("pt-BR")
+   : "Data não disponível";
+
+  const marcador = L.marker([lat,lng]).addTo(mapa);
+
+  marcador.bindPopup(
+   "<b>Localização autorizada</b><br>" +
+   "Cidade: "+seguro(r.cidade)+"<br>" +
+   "Estado: "+seguro(r.estado)+"<br>" +
+   "Data: "+data
+  );
+
+  marcadores.push(marcador);
+ });
+
+ if(gps.length){
+  const grupo = L.featureGroup(marcadores);
+  mapa.fitBounds(grupo.getBounds().pad(0.2));
+ }
+
+ const lista = document.getElementById("lista");
+ lista.innerHTML = "";
+
+ if(!registros.length){
+  lista.textContent = "Nenhum registro encontrado.";
+  mensagem("");
+  return;
+ }
+
+ registros.forEach(r=>{
+  const data = r.criado_em
+   ? new Date(r.criado_em).toLocaleString("pt-BR")
+   : "Data não disponível";
+
+  const temGps =
+   Number.isFinite(Number(r.latitude)) &&
+   Number.isFinite(Number(r.longitude));
+
+  const item = document.createElement("div");
+  item.className = "registro";
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = "Registro #"+r.id;
+
+  const detalhes = document.createElement("div");
+  detalhes.className = "detalhes";
+
+  detalhes.textContent =
+   "Data: "+data+
+   "\nCidade: "+(r.cidade || "Não identificada")+
+   "\nEstado: "+(r.estado || "Não identificado")+
+   "\nPaís: "+(r.pais || "Não identificado")+
+   "\nDispositivo: "+(r.dispositivo || "Não identificado")+
+   "\nNavegador: "+(r.navegador || "Não identificado")+
+   "\nLatitude: "+(temGps ? r.latitude : "Não disponível")+
+   "\nLongitude: "+(temGps ? r.longitude : "Não disponível")+
+   "\nPrecisão GPS: "+(temGps && r.precisao != null
+    ? Math.round(Number(r.precisao))+" metros"
+    : "Não disponível");
+
+  detalhes.style.whiteSpace = "pre-line";
+
+  item.appendChild(titulo);
+  item.appendChild(detalhes);
+
+  if(temGps){
+   const link = document.createElement("a");
+   link.className = "linkmap";
+   link.href =
+    "https://www.openstreetmap.org/?mlat="+
+    encodeURIComponent(r.latitude)+
+    "&mlon="+encodeURIComponent(r.longitude)+
+    "#map=17/"+encodeURIComponent(r.latitude)+
+    "/"+encodeURIComponent(r.longitude);
+   link.target = "_blank";
+   link.rel = "noopener noreferrer";
+   link.textContent = "Abrir posição no mapa ↗";
+   item.appendChild(link);
+  }
+
+  lista.appendChild(item);
+ });
+
+ mensagem("Painel atualizado. "+registros.length+" registros carregados.");
+ setTimeout(()=>mapa.invalidateSize(),200);
+}
+
+function seguro(valor){
+ const div = document.createElement("div");
+ div.textContent = String(valor || "Não identificado");
+ return div.innerHTML;
+}
+
+async function verificarSessao(){
+ const {data,error} = await db.auth.getSession();
+
+ if(error || !data.session){
+  mostrarLogin();
+  return;
+ }
+
+ if(data.session.user.id !== ADMIN_UID){
+  await db.auth.signOut();
+  mostrarLogin();
+  document.getElementById("erroLogin").textContent =
+   "Esta conta não tem autorização de administrador.";
+  return;
+ }
+
+ mostrarPainel();
+ await carregarRegistros();
+}
+
+botaoEntrar.addEventListener("click",async()=>{
+ const email = document.getElementById("email").value.trim();
+ const senha = document.getElementById("senha").value;
+ const erro = document.getElementById("erroLogin");
+
+ erro.textContent = "";
+
+ if(!email || !senha){
+  erro.textContent = "Informe seu e-mail e sua senha.";
+  return;
+ }
+
+ botaoEntrar.disabled = true;
+ botaoEntrar.textContent = "ENTRANDO...";
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,
+  password:senha
+ });
+
+ botaoEntrar.disabled = false;
+ botaoEntrar.textContent = "ENTRAR";
+
+ if(error){
+  erro.textContent = "Não foi possível entrar: "+error.message;
+  return;
+ }
+
+ if(data.user.id !== ADMIN_UID){
+  await db.auth.signOut();
+  erro.textContent = "Conta sem autorização de administrador.";
+  return;
+ }
+
+ mostrarPainel();
+ await carregarRegistros();
+});
+
+botaoSair.addEventListener("click",async()=>{
+ await db.auth.signOut();
+ mostrarLogin();
+});
+
+document.getElementById("atualizar")
+ .addEventListener("click",carregarRegistros);
+
+verificarSessao();
+</script>
+
+</body>
+</html>
