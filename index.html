@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>DZ Localizador</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ background:radial-gradient(circle,#142c35,#080b12 70%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:20px;
+}
+main{
+ width:100%;
+ max-width:390px;
+ padding:30px 22px;
+ background:#101a20;
+ border:1px solid #20c997;
+ border-radius:20px;
+ box-shadow:0 0 25px #20c99722;
+}
+h1{color:#20c997}
+p{line-height:1.6;color:#d0dadd}
+small{color:#aab8bd}
+#status{color:#20c997}
+</style>
+</head>
+
+<body>
+<main>
+<h1>📍 DZ LOCALIZADOR</h1>
+<h2>Bem-vindo!</h2>
+
+<p>
+Esta página registra automaticamente o acesso
+e utiliza o IP da conexão para tentar estimar
+sua região geográfica.
+</p>
+
+<small>
+A localização é aproximada e pode não corresponder
+ao local exato da pessoa.
+</small>
+
+<p id="status">Registrando acesso...</p>
+</main>
+
+<script>
+(async function(){
+
+ const status = document.getElementById("status");
+
+ try {
+
+  const navegador = navigator.userAgent;
+
+  const dispositivo =
+   /Android|iPhone|iPad/i.test(navegador)
+   ? "Celular ou tablet"
+   : "Computador";
+
+  const resposta = await fetch(
+   "https://efxaaixzekqgjvvkixkn.supabase.co/functions/v1/registrar-acesso",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":"sb_publishable_OwDMmh0as5-Kaz7th-5u6g_XTzF3aaN"
+    },
+    body:JSON.stringify({
+     navegador:navegador,
+     dispositivo:dispositivo
+    })
+   }
+  );
+
+  if(!resposta.ok) throw new Error("Falha no registro");
+
+  status.textContent =
+   "Acesso registrado com sucesso!";
+
+ } catch(error) {
+
+  status.textContent =
+   "Não foi possível registrar este acesso.";
+
+ }
+
+})();
+</script>
+</body>
+</html>
