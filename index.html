@@ -3,183 +3,319 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b12">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07110c">
 <title>DZ Localizador</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- min-height:100vh;
- display:grid;
- place-items:center;
- padding:20px;
- background:radial-gradient(circle,#142c35,#080b12 70%);
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
+* {
+  box-sizing: border-box;
 }
 
-main{
- width:100%;
- max-width:390px;
- padding:30px 22px;
- background:#101a20;
- border:1px solid #20c997;
- border-radius:20px;
- box-shadow:0 0 25px #20c99722;
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at top, #123b25 0%, #07110c 48%, #030705 100%);
+  color: #ecfff2;
+  font-family: Arial, sans-serif;
 }
 
-h1{color:#20c997}
-p{line-height:1.6;color:#d0dadd}
-small{color:#aab8bd}
-
-button{
- width:100%;
- padding:16px;
- margin-top:15px;
- border:0;
- border-radius:12px;
- background:#20c997;
- color:#07130f;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
+.container {
+  width: 100%;
+  max-width: 430px;
+  padding: 28px 22px;
+  border: 1px solid #1c7544;
+  border-radius: 22px;
+  background: rgba(5, 20, 12, 0.96);
+  box-shadow: 0 0 35px rgba(0, 255, 100, 0.12);
+  text-align: center;
 }
 
-button:disabled{opacity:.6}
-#status{color:#20c997;overflow-wrap:anywhere}
+.logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #0d3821;
+  border: 1px solid #20b65b;
+  color: #48ff8c;
+  font-size: 34px;
+}
+
+h1 {
+  margin: 0;
+  color: #55ff91;
+  font-size: 27px;
+  letter-spacing: 1px;
+}
+
+.subtitulo {
+  color: #8cae98;
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-top: 7px;
+}
+
+.aviso {
+  margin-top: 27px;
+  padding: 17px;
+  border-radius: 13px;
+  background: #0b2114;
+  border: 1px solid #205c37;
+  color: #c4dfce;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.aviso strong {
+  color: #65ff9c;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 17px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #20d96b, #079344);
+  color: #03150a;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(32, 217, 107, 0.2);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.status {
+  display: none;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #0b2114;
+  border: 1px solid #205c37;
+  color: #baffce;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.privacidade {
+  margin-top: 22px;
+  color: #779582;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.rodape {
+  margin-top: 24px;
+  color: #426d51;
+  font-size: 11px;
+}
 </style>
 </head>
 
 <body>
-<main>
-<h1>📍 DZ LOCALIZADOR</h1>
-<h2>Compartilhe sua localização</h2>
 
-<p>
-Ao confirmar, seu navegador solicitará autorização
-para compartilhar a localização do aparelho.
-Também serão processadas informações técnicas
-da conexão para estimar sua região pelo IP.
-</p>
+<main class="container">
 
-<small>
-Latitude, longitude e precisão serão enviadas
-somente após sua autorização. O compartilhamento
-pode ser interrompido fechando esta página.
-</small>
+  <div class="logo">⌖</div>
 
-<button id="autorizar">
-OK, aceito compartilhar
-</button>
+  <h1>DZ LOCALIZADOR</h1>
+  <div class="subtitulo">SISTEMA DE LOCALIZAÇÃO</div>
 
-<p id="status">Aguardando autorização.</p>
+  <div class="aviso">
+    <strong>AVISO DE PRIVACIDADE</strong>
+    <br><br>
+    Ao continuar, você poderá compartilhar a localização
+    aproximada do seu dispositivo por GPS.
+    <br><br>
+    A localização só será solicitada depois que você clicar
+    no botão e autorizar o acesso no navegador.
+    <br><br>
+    Também poderá ser feita uma consulta aproximada de
+    cidade, estado e país pelo endereço IP.
+    <br><br>
+    Você pode recusar ou fechar esta página a qualquer momento.
+  </div>
+
+  <button id="botao" type="button">
+    OK, ACEITO COMPARTILHAR
+  </button>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="privacidade">
+    O GPS é solicitado uma única vez nesta página.
+    Nenhum rastreamento contínuo é realizado.
+  </div>
+
+  <div class="rodape">
+    DZ LOCALIZADOR • SISTEMA DE PRIVACIDADE
+  </div>
+
 </main>
 
 <script>
-const status = document.getElementById("status");
-const botao = document.getElementById("autorizar");
+const SUPABASE_URL =
+  "https://efxaaixzekqgjvvkixkn.supabase.co";
 
-botao.addEventListener("click", () => {
+const FUNCTION_URL =
+  SUPABASE_URL + "/functions/v1/registrar-acesso";
 
- if (!navigator.geolocation) {
-  status.textContent = "Seu navegador não oferece localização.";
-  return;
- }
+const SUPABASE_PUBLIC_KEY =
+  "sb_publishable_OwDMmh0as5-Kaz7th-5u6g_XTzF3aaN";
 
- botao.disabled = true;
- status.textContent = "Obtendo localização...";
+const botao = document.getElementById("botao");
+const statusBox = document.getElementById("status");
 
- navigator.geolocation.getCurrentPosition(
+function mostrarStatus(mensagem) {
+  statusBox.style.display = "block";
+  statusBox.textContent = mensagem;
+}
 
-  async (posicao) => {
+function obterDispositivo() {
+  const ua = navigator.userAgent;
 
-   const navegador = navigator.userAgent;
+  if (/Android/i.test(ua)) return "Android";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/Macintosh/i.test(ua)) return "Mac";
+  if (/Linux/i.test(ua)) return "Linux";
 
-   const dispositivo =
-    /Android|iPhone|iPad/i.test(navegador)
-    ? "Celular ou tablet"
-    : "Computador";
+  return "Não identificado";
+}
 
-   const dados = {
+function obterNavegador() {
+  const ua = navigator.userAgent;
+
+  if (/Edg/i.test(ua)) return "Microsoft Edge";
+  if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
+  if (/OPR|Opera/i.test(ua)) return "Opera";
+  if (/Firefox/i.test(ua)) return "Firefox";
+  if (/Chrome/i.test(ua)) return "Chrome";
+  if (/Safari/i.test(ua)) return "Safari";
+
+  return "Não identificado";
+}
+
+async function enviarLocalizacao(posicao) {
+  const dados = {
     consentimento: true,
     latitude: posicao.coords.latitude,
     longitude: posicao.coords.longitude,
     precisao: posicao.coords.accuracy,
-    navegador: navegador,
-    dispositivo: dispositivo
-   };
+    navegador: obterNavegador(),
+    dispositivo: obterDispositivo()
+  };
 
-   status.textContent = "Enviando localização...";
+  mostrarStatus("Localização obtida. Enviando os dados autorizados...");
 
-   try {
+  let resposta;
 
-    const resposta = await fetch(
-     "https://efxaaixzekqgjvvkixkn.supabase.co/functions/v1/registrar-acesso",
-     {
+  try {
+    resposta = await fetch(FUNCTION_URL, {
       method: "POST",
       headers: {
-       "Content-Type": "application/json",
-       "apikey": "sb_publishable_OwDMmh0as5-Kaz7th-5u6g_XTzF3aaN"
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLIC_KEY
       },
       body: JSON.stringify(dados)
-     }
+    });
+  } catch (erro) {
+    throw new Error(
+      "Não foi possível conectar ao Supabase. Verifique a internet, a URL da função e a configuração de acesso."
     );
-
-    const texto = await resposta.text();
-
-    let resultado;
-
-    try {
-     resultado = JSON.parse(texto);
-    } catch {
-     resultado = { mensagem: texto };
-    }
-
-    if (!resposta.ok) {
-     throw new Error(
-      "HTTP " + resposta.status + ": " +
-      (resultado.erro || resultado.message ||
-       resultado.msg || texto || "Erro desconhecido")
-     );
-    }
-
-    status.textContent =
-     "Localização compartilhada e registrada!";
-
-   } catch (erro) {
-
-    console.error(erro);
-
-    status.textContent = "ERRO: " + erro.message;
-
-    botao.disabled = false;
-   }
-  },
-
-  (erro) => {
-
-   let mensagem = "Não foi possível obter a localização.";
-
-   if (erro.code === 1) mensagem = "Permissão de localização negada.";
-   if (erro.code === 2) mensagem = "Localização indisponível.";
-   if (erro.code === 3) mensagem = "Tempo esgotado ao buscar localização.";
-
-   status.textContent = mensagem;
-   botao.disabled = false;
-  },
-
-  {
-   enableHighAccuracy: true,
-   timeout: 30000,
-   maximumAge: 0
   }
- );
 
+  const texto = await resposta.text();
+
+  let resultado = {};
+
+  try {
+    resultado = JSON.parse(texto);
+  } catch {
+    resultado = { mensagem: texto };
+  }
+
+  if (!resposta.ok) {
+    throw new Error(
+      "HTTP " + resposta.status + ": " +
+      (resultado.erro || resultado.message || resultado.msg || texto)
+    );
+  }
+
+  if (resultado.sucesso !== true) {
+    throw new Error(
+      resultado.erro || "O servidor não confirmou o registro."
+    );
+  }
+
+  mostrarStatus("✓ Localização registrada com sucesso!");
+}
+
+botao.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    mostrarStatus("Este navegador não oferece suporte à localização.");
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    mostrarStatus("Abra o site por HTTPS para utilizar o GPS.");
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "AGUARDE...";
+
+  mostrarStatus("Solicitando autorização de localização...");
+
+  navigator.geolocation.getCurrentPosition(
+    async (posicao) => {
+      try {
+        await enviarLocalizacao(posicao);
+        botao.textContent = "LOCALIZAÇÃO REGISTRADA";
+      } catch (erro) {
+        mostrarStatus("ERRO: " + erro.message);
+        botao.disabled = false;
+        botao.textContent = "TENTAR NOVAMENTE";
+      }
+    },
+
+    (erro) => {
+      let mensagem = "Não foi possível obter a localização.";
+
+      if (erro.code === 1) {
+        mensagem = "Você não autorizou o acesso à localização.";
+      } else if (erro.code === 2) {
+        mensagem = "A localização está indisponível. Confira o GPS do celular.";
+      } else if (erro.code === 3) {
+        mensagem = "O tempo para obter a localização terminou. Tente novamente.";
+      }
+
+      mostrarStatus(mensagem);
+      botao.disabled = false;
+      botao.textContent = "TENTAR NOVAMENTE";
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
+    }
+  );
 });
 </script>
+
 </body>
 </html>
